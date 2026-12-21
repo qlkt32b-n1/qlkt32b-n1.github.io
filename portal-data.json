@@ -2,10 +2,12 @@
   "meta": {
     "className": "Lớp N1 - Cao học QLKT 32B (TMU)",
     "subtitle": "Trường Đại học Thương mại • Khóa 32B • Chuyên ngành Quản lý Kinh tế",
-    "adminPin": "2026",
-    "lastUpdated": "2026-12-05",
-    "dataVersion": "2026-12-05-v11",
-    "syncUrl": "https://script.google.com/macros/s/AKfycbz1BICSpP8PkNgkIwaBTxD7iuykwjVDVsZb76vZyGpzdwp2Aqr4pmrBUUPvoWzJ5iR5lw/exec"
+    "adminPin": "322026",
+    "lastUpdated": "2026-12-03",
+    "dataVersion": "2026-12-21-v9",
+    "syncUrl": "https://script.google.com/macros/s/AKfycbz1BICSpP8PkNgkIwaBTxD7iuykwjVDVsZb76vZyGpzdwp2Aqr4pmrBUUPvoWzJ5iR5lw/exec",
+    "driveVaultUrl": "https://script.google.com/macros/s/AKfycbzBOX0nfmP1fnXfuHwQmAUBof-U0sl6oUThW9I52PGm1b-LpTJmt3qeh7L8_44RUpeOEA/exec",
+    "driveRootUrl": "https://drive.google.com/drive/u/1/my-drive"
   },
   "announcements": [
     {
@@ -15,7 +17,7 @@
       "date": "2026-12-03",
       "author": "Trần Văn Thành (Lớp trưởng)",
       "pinned": true,
-      "content": "Lớp 32BQLKT.N1 bắt đầu học từ Thứ 5 (03/12/2026) Ca 3 (18:00–20:30) trực tuyến qua MS Teams môn Phương pháp NCKH (TS. Phạm Thị Minh Uyên) và Thứ 6 (04/12) Ca 3 trực tuyến môn Thực hành tìm kiếm thông tin trên mạng Internet (PGS.TS. Nguyễn Trần Hưng). Thứ 7 học trực tiếp tại Hội trường V702 (Ca 1 từ 08:00–10:30, Ca 2 từ 13:30). Lịch thi dự kiến: 10/01/2027."
+      "content": "Lớp 32BQLKT.N1 bắt đầu học từ Thứ 5 (03/12/2026) Ca 3 (18:00) trực tuyến qua MS Teams môn Phương pháp NCKH (TS. Phạm Thị Minh Uyên) và Thứ 6 (04/12) Ca 3 trực tuyến môn Thực hành tìm kiếm thông tin trên mạng Internet (PGS.TS. Nguyễn Trần Hưng). Thứ 7 học trực tiếp tại Hội trường V702 (Ca 1 từ 07:30, Ca 2 từ 13:30). Lịch thi dự kiến: 10/01/2027."
     },
     {
       "id": "ann-2",
@@ -24,7 +26,7 @@
       "date": "2026-12-02",
       "author": "Trần Văn Thành (Lớp trưởng)",
       "pinned": true,
-      "content": "Đề nghị các học viên có lưu ý kiểm tra lại thông tin cá nhân: 2 học viên trùng họ tên Trần Quang Minh (26BM0110074 & 26BM0110075) và 2 hồ sơ cần xác minh giới tính (Ngô Tùng Lâm, Phạm Lê Hoài Long) để Lớp trưởng tổng hợp báo Viện ĐTSĐH điều chỉnh kịp thời."
+      "content": "Đề nghị các học viên có lưu ý kiểm tra lại thông tin cá nhân: 2 học viên trùng họ tên Trần Quang Minh (26BM0110074 & 26BM0110075), học viên khác đầu mã Lê Thảo My (25AHTTS11), và 2 hồ sơ cần xác minh giới tính (Ngô Tùng Lâm, Phạm Lê Hoài Long) để Lớp trưởng tổng hợp báo Viện ĐTSĐH điều chỉnh kịp thời."
     },
     {
       "id": "ann-3",
@@ -33,7 +35,7 @@
       "date": "2026-12-02",
       "author": "Trần Văn Thành (Lớp trưởng)",
       "pinned": true,
-      "content": "Danh sách chính thức lớp hiện gồm 45 học viên (CH32BQLKT.N1). Đề nghị các học viên chưa cập nhật bổ sung SĐT, đơn vị công tác và lĩnh vực chuyên môn qua bảng tổng hợp của Lớp trưởng để thuận tiện liên lạc trong quá trình học tập."
+      "content": "Hiện đã có 38/46 học viên hoàn tất thông tin liên hệ trên Danh bạ lớp. Đề nghị 8 học viên còn lại bổ sung SĐT, đơn vị công tác và lĩnh vực chuyên môn qua bảng tổng hợp của Lớp trưởng để thuận tiện liên lạc trong quá trình học tập."
     }
   ],
   "events": [
@@ -73,7 +75,7 @@
       "lecturerPhone": "0984675588",
       "lecturerEmail": "Uyenminh.pham@gmail.com",
       "teamsUrl": "https://teams.microsoft.com/l/team/19%3A7GQY_FWgeWw9IoXs_VVNHVFENg5ZzjO9IDfD4Jxg_6w1%40thread.tacv2/conversations?groupId=05e718d3-bff6-4013-b1ee-0b7604cac26f&tenantId=7327729a-d8b0-4a8d-ab19-7e175a6a6e30",
-      "schedule": "Thứ 5 Ca 3 (18:00–20:30 Online) & Thứ 7 Ca 1 (08:00–10:30 V702)",
+      "schedule": "Thứ 5 Ca 3 (18:00 Online) & Thứ 7 Ca 1 (07:30 V702)",
       "dateRange": "03/12/2026 - 26/12/2026",
       "sessions": [
         {
@@ -88,7 +90,7 @@
         {
           "date": "2026-12-05",
           "shift": 1,
-          "time": "08:00 - 10:30",
+          "time": "07:30 - 11:30",
           "periods": "4.5 tiết",
           "room": "Hội trường V702",
           "isOnline": false,
@@ -106,7 +108,7 @@
         {
           "date": "2026-12-12",
           "shift": 1,
-          "time": "08:00 - 10:30",
+          "time": "07:30 - 11:30",
           "periods": "4.5 tiết",
           "room": "Hội trường V702",
           "isOnline": false,
@@ -124,7 +126,7 @@
         {
           "date": "2026-12-19",
           "shift": 1,
-          "time": "08:00 - 10:30",
+          "time": "07:30 - 11:30",
           "periods": "2 LT + 2.5 TL",
           "room": "Hội trường V702",
           "isOnline": false,
@@ -142,7 +144,7 @@
         {
           "date": "2026-12-26",
           "shift": 1,
-          "time": "08:00 - 10:30",
+          "time": "07:30 - 11:30",
           "periods": "TL: 4.5 tiết",
           "room": "Hội trường V702",
           "isOnline": false,
@@ -152,9 +154,7 @@
       "examDate": "2027-01-10",
       "deadline": "2026-12-19",
       "deadlineTitle": "Thảo luận (TL) từ 19/12 & 24–26/12/2026",
-      "driveUrl": "https://drive.google.com/drive/folders/1HVQa-WuGJJZugHbDfKByYuNskaGOrnma",
-      "attendanceSheetUrl": "https://docs.google.com/spreadsheets/d/1OGevXBw_2NfMSQWjeTyCklbrLTg6ERjKjJaiysvVcCQ/edit?gid=0#gid=0",
-      "attendanceSyncUrl": "",
+      "driveUrl": "",
       "note": "Lớp HC: 32BQLKT.N1 • Lịch thi hết học phần 1 & 2 dự kiến: 10/01/2027."
     },
     {
@@ -253,7 +253,7 @@
       "examDate": "2027-01-10",
       "deadline": "2026-12-26",
       "deadlineTitle": "Hoàn thành thực hành trước ngày thi 10/01/2027",
-      "driveUrl": "https://drive.google.com/drive/folders/1HVQa-WuGJJZugHbDfKByYuNskaGOrnma",
+      "driveUrl": "",
       "note": "Lớp HC: 32BQLKT.N1 • Cấu trúc 0, 60 (thực hành) • Thi dự kiến: 10/01/2027."
     }
   ],
@@ -334,42 +334,6 @@
       "fileSize": "203 KB"
     },
     {
-      "id": "doc-drive-main",
-      "title": "Kho Google Drive Tài liệu Học tập Lớp N1 - Cao học QLKT 32B",
-      "courseCode": "CHUNG",
-      "category": "Giáo trình / Đọc thêm",
-      "url": "https://drive.google.com/drive/folders/1HVQa-WuGJJZugHbDfKByYuNskaGOrnma",
-      "description": "Thư mục Google Drive chính thức lưu trữ toàn bộ slide bài giảng, giáo trình, đề cương và tài liệu học tập dùng chung của lớp N1 - QLKT 32B.",
-      "date": "2026-12-03",
-      "author": "Trần Văn Thành (Lớp trưởng)",
-      "order": 1
-    },
-    {
-      "id": "doc-tmu-portal",
-      "title": "Hướng dẫn đăng nhập Cổng Thông Tin Đào Tạo TMU",
-      "courseCode": "CHUNG",
-      "category": "Biểu mẫu Viện SĐH",
-      "url": "http://congdaotao.tmu.edu.vn/login",
-      "description": "Bước 1: Mở congdaotao.tmu.edu.vn/login • Bước 2: Tên đăng nhập = Mã học viên (VD: 26BM0110094), Mật khẩu mặc định = Mã học viên • Bước 3: Nhấp Đăng nhập (nên đổi mật khẩu sau khi vào).",
-      "date": "2026-12-03",
-      "author": "Trần Văn Thành (Lớp trưởng)",
-      "order": 2,
-      "downloadUrl": "https://thanhtvthanhcuc-svg.github.io/Huong_dan_Cong_Dao_tao_SDH_TMU.pdf",
-      "fileName": "Huong_dan_Cong_Dao_tao_SDH_TMU.pdf",
-      "fileSize": "231 KB"
-    },
-    {
-      "id": "doc-teams-guide",
-      "title": "Hướng dẫn đăng nhập Tài khoản MS Teams học Online (@mailsv.tmu.edu.vn)",
-      "courseCode": "CHUNG",
-      "category": "Biểu mẫu Viện SĐH",
-      "url": "https://teams.microsoft.com/",
-      "description": "Tài khoản MS Teams của học viên khóa 32B: [Mã học viên]@mailsv.tmu.edu.vn (VD: 26BM0110094@mailsv.tmu.edu.vn) • Mật khẩu mặc định lần đầu: Tmu@2026 (khuyến nghị đổi mật khẩu ngay sau lần đăng nhập đầu tiên).",
-      "date": "2026-12-03",
-      "author": "Trần Văn Thành (Lớp trưởng)",
-      "order": 3
-    },
-    {
       "id": "doc-1",
       "title": "Kênh MS Teams & Học liệu môn Phương pháp NCKH (1NCKH32B1)",
       "courseCode": "NCKH0218",
@@ -390,76 +354,7 @@
       "date": "2026-12-03",
       "author": "Trần Văn Thành (Lớp trưởng)",
       "order": 1
-    },
-    {
-      "id": "doc-3",
-      "title": "Cổng thông tin Viện Đào tạo Sau đại học — Trường ĐH Thương mại",
-      "courseCode": "CHUNG",
-      "category": "Biểu mẫu Viện SĐH",
-      "url": "https://sdh.tmu.edu.vn/",
-      "description": "Tra cứu quy chế đào tạo thạc sĩ, lịch thi chính thức, mẫu đơn xác nhận/điều chỉnh thông tin học viên.",
-      "date": "2026-12-03",
-      "author": "Trần Văn Thành (Lớp trưởng)",
-      "order": 4
     }
   ],
-  "savedGroups": null,
-  "classAttendance": {
-    "crs-nckh0218": {
-      "sessions": {
-        "1": {
-          "openUntil": 0,
-          "onlineCount": "",
-          "updatedAt": 1796342400000,
-          "records": {
-            "26BM0110001": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110002": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110005": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110009": { "status": "A", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110010": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110014": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110017": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110018": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110022": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110025": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110027": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110031": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110116": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110032": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110034": { "status": "A", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110036": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110037": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110038": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110042": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110049": { "status": "A", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110050": { "status": "A", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110051": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110054": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110055": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110056": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110057": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110058": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110061": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110120": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110068": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110069": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110070": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110071": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110074": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110075": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110077": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110080": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110094": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110124": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110097": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110098": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110100": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110106": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110108": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true },
-            "26BM0110110": { "status": "P", "note": "", "updatedAt": 1796342400000, "auditInfo": "Google Sheet Buổi 1", "byTeacher": true }
-          }
-        }
-      }
-    }
-  }
+  "courseAttendance": {}
 }

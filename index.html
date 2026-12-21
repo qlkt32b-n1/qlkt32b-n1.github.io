@@ -4591,12 +4591,12 @@ function renderCourseHub(courses, documents, students, isAdmin) {
               </a>
               <button type="button" class="btn btn-outline btn-xs" data-copy-teams="${escapeHtml(selectedCourse.id)}">${ICONS.copy} Link Teams</button>
             ` : ''}
-            ${folderUrl ? `
+            ${isAdmin && folderUrl ? `
               <a class="btn btn-soft btn-xs" href="${escapeHtml(normalizeUrl(folderUrl))}" target="_blank" rel="noopener">
                 ${ICONS.folder} Thư mục Drive môn
               </a>
             ` : ''}
-            ${sheetUrl ? `
+            ${isAdmin && sheetUrl ? `
               <a class="btn btn-outline btn-xs" href="${escapeHtml(normalizeUrl(sheetUrl))}" target="_blank" rel="noopener">
                 ${ICONS.external} Sheet Điểm danh Drive
               </a>
@@ -4696,9 +4696,9 @@ function renderCourseDocumentsPanel(course, courseDocs, isAdmin) {
                     ${ICONS.download} Tải về${d.fileSize ? ` (${escapeHtml(d.fileSize)})` : ''}
                   </a>
                 ` : ''}
-                ${d.url && d.url !== d.downloadUrl ? `
+                ${d.url && d.url !== d.downloadUrl && (!d.downloadUrl || !d.url.includes('drive.google.com') || isAdmin) ? `
                   <a class="btn ${d.downloadUrl ? 'btn-soft' : 'btn-primary'} btn-xs" href="${escapeHtml(normalizeUrl(d.url))}" target="_blank" rel="noopener">
-                    ${ICONS.external} ${d.downloadUrl && d.url.includes('drive.google.com/file/') ? 'Xem Drive' : 'Mở liên kết'}
+                    ${ICONS.external} ${d.downloadUrl && d.url.includes('drive.google.com') ? 'Xem Drive' : 'Mở liên kết'}
                   </a>
                 ` : ''}
                 ${(d.downloadUrl || d.url) ? `
@@ -4804,7 +4804,7 @@ function renderCourseAttendancePanel(course, st, isAdmin) {
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-          ${st.bucket.sheetUrl ? `
+          ${isAdmin && st.bucket.sheetUrl ? `
             <a class="btn btn-outline btn-sm" href="${escapeHtml(normalizeUrl(st.bucket.sheetUrl))}" target="_blank" rel="noopener">
               ${ICONS.external} Mở Sheet Drive
             </a>
@@ -5187,9 +5187,7 @@ function bindCourseHubHandlers(container, courses, documents, students) {
       lines.push(`\n🟡 SẮP CHẠM NGƯỠNG 40% (${st.near40.length} học viên):`);
       st.near40.forEach((r, i) => lines.push(`  ${i + 1}. ${r.student.hoTen} (${r.student.mhv}) — Vắng ${r.absentCount}/${st.totalSessions} buổi (${r.pctLabel})`));
     }
-    if (st.bucket.sheetUrl) {
-      lines.push(`\n📄 Chi tiết bảng điểm danh: ${st.bucket.sheetUrl}`);
-    }
+    lines.push(`\n🔗 Xem chi tiết điểm danh lớp: https://qlkt32b-n1.github.io/`);
     await copyToClipboard(lines.join('\n'));
     showToast('Đã copy danh sách cảnh báo chuyên cần gửi Zalo!', 'success');
   });
@@ -6061,7 +6059,7 @@ function openDocumentReaderModal(d) {
     `,
     footerHtml: `
       ${d.downloadUrl ? `<a class="btn btn-gold btn-sm" href="${escapeHtml(normalizeUrl(d.downloadUrl))}" download="${escapeHtml(d.fileName || '')}" target="_blank" rel="noopener">${ICONS.download} Tải file gốc${d.fileSize ? ` (${escapeHtml(d.fileSize)})` : ''}</a>` : ''}
-      ${d.url && d.url !== d.downloadUrl ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(normalizeUrl(d.url))}" target="_blank" rel="noopener">${ICONS.external} Xem trên Drive</a>` : ''}
+      ${d.url && d.url !== d.downloadUrl && (!d.downloadUrl || !d.url.includes('drive.google.com') || store.isAdmin) ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(normalizeUrl(d.url))}" target="_blank" rel="noopener">${ICONS.external} ${d.url.includes('drive.google.com') ? 'Xem trên Drive' : 'Mở liên kết'}</a>` : ''}
       <button type="button" class="btn btn-zalo btn-sm" id="btnCopyDocContent">${ICONS.copy} Copy tóm tắt gửi Zalo</button>
       <button type="button" class="btn btn-primary btn-sm" id="btnCloseDocReader">Đóng</button>
     `,
@@ -6714,7 +6712,7 @@ function renderDashboard(container, navigate) {
         <a class="btn btn-outline btn-xs" href="http://congdaotao.tmu.edu.vn/login" target="_blank" rel="noopener">${ICONS.external} Cổng Đào tạo SĐH</a>
         <a class="btn btn-outline btn-xs" href="https://sdh.tmu.edu.vn/" target="_blank" rel="noopener">${ICONS.external} Viện ĐTSĐH TMU</a>
         <a class="btn btn-outline btn-xs" href="https://teams.microsoft.com/" target="_blank" rel="noopener">${ICONS.external} MS Teams (@mailsv.tmu.edu.vn)</a>
-        ${data.meta?.driveRootUrl ? `<a class="btn btn-soft btn-xs" href="${escapeHtml(normalizeUrl(data.meta.driveRootUrl))}" target="_blank" rel="noopener">${ICONS.folder} Drive Lớp (ch32bqlkt.n1)</a>` : ''}
+        ${isAdmin && data.meta?.driveRootUrl ? `<a class="btn btn-soft btn-xs" href="${escapeHtml(normalizeUrl(data.meta.driveRootUrl))}" target="_blank" rel="noopener">${ICONS.folder} Drive Lớp (ch32bqlkt.n1)</a>` : ''}
       </div>
     </section>
   `;
@@ -8255,7 +8253,7 @@ const ROUTES = [
     label: 'Học phần & TKB',
     shortLabel: 'Học phần',
     title: 'Học phần, Tài liệu & Điểm danh',
-    subtitle: 'Quản lý tài liệu theo từng môn, điểm danh cảnh báo >40% đồng bộ Google Drive và thời khóa biểu',
+    subtitle: 'Quản lý tài liệu theo từng học phần, theo dõi chuyên cần và thời khóa biểu',
     icon: ICONS.book,
     render: renderAcademics
   },

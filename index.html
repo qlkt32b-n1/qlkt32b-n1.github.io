@@ -2903,18 +2903,118 @@ svg {
   box-shadow: 0 0 0 2px rgba(29, 63, 114, 0.12);
 }
 
-/* Quick TMU Links Strip on Dashboard */
+/* Prominent TMU System Links Card on Dashboard */
 .tmu-quick-links {
-  margin-top: 16px;
-  background: #fff;
-  border: 1px solid var(--border-color);
-  border-radius: 14px;
-  padding: 12px 16px;
+  margin-bottom: 18px;
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 55%, #fffbeb 100%);
+  border: 1.5px solid #bfdbfe;
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 4px 14px rgba(15, 37, 74, 0.06);
+}
+
+.tmu-links-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.tmu-links-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--navy-900);
+}
+
+.tmu-links-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tmu-link-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid #dbe4f0;
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--navy-900);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.tmu-link-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--navy-600);
+  box-shadow: 0 6px 16px rgba(15, 37, 74, 0.09);
+  text-decoration: none;
+}
+
+.tmu-link-tile.featured {
+  background: linear-gradient(135deg, #102a56 0%, #1d4ed8 100%);
+  border-color: #1e40af;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(29, 78, 216, 0.22);
+}
+
+.tmu-link-tile.featured:hover {
+  border-color: #1d4ed8;
+  box-shadow: 0 8px 22px rgba(29, 78, 216, 0.3);
+}
+
+.tmu-link-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tmu-link-tile-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.tmu-link-tile-desc {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.tmu-link-tile.featured .tmu-link-tile-desc {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.tmu-link-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: rgba(251, 191, 36, 0.22);
+  color: #fef08a;
+  white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+  .tmu-links-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .tmu-links-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 960px) {
@@ -7256,6 +7356,51 @@ function renderDashboard(container, navigate) {
       </section>
     ` : ''}
 
+    <!-- Prominent TMU System Links Card -->
+    <section class="tmu-quick-links" aria-label="Liên kết hệ thống TMU">
+      <div class="tmu-links-head">
+        <div class="tmu-links-title">
+          <span>${ICONS.book}</span>
+          <span>Liên kết hệ thống &amp; Tài liệu Nhà trường (TMU)</span>
+        </div>
+        ${isAdmin && data.meta?.driveRootUrl ? `<a class="btn btn-soft btn-xs" href="${escapeHtml(normalizeUrl(data.meta.driveRootUrl))}" target="_blank" rel="noopener">${ICONS.folder} Drive Lớp (ch32bqlkt.n1)</a>` : ''}
+      </div>
+      <div class="tmu-links-grid">
+        <a class="tmu-link-tile featured" href="https://drive.google.com/drive/folders/1HVQa-WuGJJZugHbDfKByYuNskaGOrnma" target="_blank" rel="noopener">
+          <div class="tmu-link-tile-top">
+            <span class="tmu-link-pill">Tài liệu TMU</span>
+            <span>${ICONS.external}</span>
+          </div>
+          <div class="tmu-link-tile-name">Các văn bản hướng dẫn cao học</div>
+          <div class="tmu-link-tile-desc">Quy chế, biểu mẫu &amp; văn bản hướng dẫn chính thức của Nhà trường</div>
+        </a>
+        <a class="tmu-link-tile" href="http://congdaotao.tmu.edu.vn/login" target="_blank" rel="noopener">
+          <div class="tmu-link-tile-top">
+            <span class="badge badge-neutral" style="font-size:0.68rem;">Đào tạo</span>
+            <span style="color:var(--navy-600);">${ICONS.external}</span>
+          </div>
+          <div class="tmu-link-tile-name">Cổng Đào tạo SĐH</div>
+          <div class="tmu-link-tile-desc">Xem TKB, điểm thi &amp; học phí (đăng nhập bằng Mã HV)</div>
+        </a>
+        <a class="tmu-link-tile" href="https://sdh.tmu.edu.vn/" target="_blank" rel="noopener">
+          <div class="tmu-link-tile-top">
+            <span class="badge badge-neutral" style="font-size:0.68rem;">Thông báo</span>
+            <span style="color:var(--navy-600);">${ICONS.external}</span>
+          </div>
+          <div class="tmu-link-tile-name">Viện ĐTSĐH TMU</div>
+          <div class="tmu-link-tile-desc">Cổng thông tin &amp; kế hoạch Viện Đào tạo Sau đại học</div>
+        </a>
+        <a class="tmu-link-tile" href="https://teams.microsoft.com/" target="_blank" rel="noopener">
+          <div class="tmu-link-tile-top">
+            <span class="badge badge-neutral" style="font-size:0.68rem;">Học trực tuyến</span>
+            <span style="color:var(--navy-600);">${ICONS.external}</span>
+          </div>
+          <div class="tmu-link-tile-name">MS Teams TMU</div>
+          <div class="tmu-link-tile-desc">Đăng nhập bằng tài khoản @mailsv.tmu.edu.vn</div>
+        </a>
+      </div>
+    </section>
+
     <div class="two-col-grid">
       <!-- Pinned Announcements -->
       <section class="card">
@@ -7287,17 +7432,6 @@ function renderDashboard(container, navigate) {
         </div>
       </section>
     </div>
-
-    <!-- Compact TMU System Links Strip -->
-    <section class="tmu-quick-links" aria-label="Liên kết hệ thống TMU">
-      <strong style="font-size:0.84rem;color:var(--navy-900);">Liên kết hệ thống TMU:</strong>
-      <div class="flex gap-2 flex-wrap">
-        <a class="btn btn-outline btn-xs" href="http://congdaotao.tmu.edu.vn/login" target="_blank" rel="noopener">${ICONS.external} Cổng Đào tạo SĐH</a>
-        <a class="btn btn-outline btn-xs" href="https://sdh.tmu.edu.vn/" target="_blank" rel="noopener">${ICONS.external} Viện ĐTSĐH TMU</a>
-        <a class="btn btn-outline btn-xs" href="https://teams.microsoft.com/" target="_blank" rel="noopener">${ICONS.external} MS Teams (@mailsv.tmu.edu.vn)</a>
-        ${isAdmin && data.meta?.driveRootUrl ? `<a class="btn btn-soft btn-xs" href="${escapeHtml(normalizeUrl(data.meta.driveRootUrl))}" target="_blank" rel="noopener">${ICONS.folder} Drive Lớp (ch32bqlkt.n1)</a>` : ''}
-      </div>
-    </section>
   `;
 
   // Navigation clicks

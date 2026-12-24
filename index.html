@@ -2867,6 +2867,12 @@ svg {
   color: #fff;
 }
 
+.att-cell-btn.is-present {
+  background: #16a34a;
+  border-color: #15803d;
+  color: #fff;
+}
+
 .att-cell-readonly {
   width: 26px;
   height: 26px;
@@ -2883,6 +2889,33 @@ svg {
 .att-cell-readonly.is-absent {
   background: #fee2e2;
   color: #b91c1c;
+}
+
+.att-cell-readonly.is-present {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.self-checkin-card {
+  background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 60%, #eff6ff 100%);
+  border: 1.5px solid #86efac;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 3px 10px rgba(22, 163, 74, 0.08);
+}
+
+.self-checkin-grid {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.3fr) minmax(170px, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+@media (max-width: 820px) {
+  .self-checkin-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .att-score-input {
@@ -4482,6 +4515,55 @@ class PortalStore {
   }
 
 
+  async selfCheckin(courseCode, mhv, sessionKey, status) {
+    if (!courseCode || !mhv || !sessionKey) return { ok: false, error: 'Thiếu thông tin điểm danh.' };
+    if (!this.data.courseAttendance) this.data.courseAttendance = {};
+    if (!this.data.courseAttendance[courseCode]) {
+      this.data.courseAttendance[courseCode] = { records: {}, discussionScores: {} };
+    }
+    if (!this.data.courseAttendance[courseCode].records) {
+      this.data.courseAttendance[courseCode].records = {};
+    }
+    if (!this.data.courseAttendance[courseCode].records[mhv]) {
+      this.data.courseAttendance[courseCode].records[mhv] = {};
+    }
+    if (!status) {
+      delete this.data.courseAttendance[courseCode].records[mhv][sessionKey];
+    } else {
+      this.data.courseAttendance[courseCode].records[mhv][sessionKey] = status;
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(this.data));
+    } catch (_) {}
+
+    if (!this.syncUrl) return { ok: true, localOnly: true };
+    try {
+      this._setSyncState('saving', 'Đang lưu điểm danh...');
+      const res = await fetch(this.syncUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'self_checkin',
+          courseCode,
+          mhv,
+          sessionKey,
+          status
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (json && json.ok) {
+        if (json.rev) this.cloudRev = String(json.rev);
+        this._setSyncState('synced', 'Trực tuyến');
+        return { ok: true, rev: json.rev };
+      }
+      throw new Error(json?.error || 'Lỗi lưu điểm danh');
+    } catch (err) {
+      this._setSyncState('error', 'Lỗi đồng bộ');
+      return { ok: false, error: err.message };
+    }
+  }
+
   async syncAttendanceSheetToDrive(course) {
     if (!this.driveVaultUrl) {
       return { ok: false, error: 'Chưa kết nối Google Drive lớp.' };
@@ -5197,6 +5279,97 @@ function renderCourseAttendancePanel(course, st, isAdmin) {
       </div>
     ` : ''}
 
+    <!-- Student Self Check-in Card (Public — No PIN needed) -->
+    ${(() => {
+      const todayIso = getTodayISO();
+      let defaultSesIdx = st.sessions.findIndex((s) => s.date === todayIso);
+      if (defaultSesIdx < 0) {
+        defaultSesIdx = st.sessions.findIndex((s) => s.date && s.date >= todayIso);
+      }
+      if (defaultSesIdx < 0) defaultSesIdx = Math.max(0, st.sessions.length - 1);
+      const savedMhv = (() => { try { return localStorage.getItem('portal_n1_my_mhv') || ''; } catch (_) { return ''; } })();
+      const selectedSesKey = (attPageState.selfSessionByCourse && attPageState.selfSessionByCourse[course.code])
+        || (st.sessions[defaultSesIdx] ? getSessionKey(st.sessions[defaultSesIdx], defaultSesIdx) : '');
+      const selectedStuRec = savedMhv ? (st.bucket.records?.[savedMhv] || {}) : {};
+      const curStatus = selectedSesKey ? selectedStuRec[selectedSesKey] : '';
+      const curSessionLabel = (() => {
+        const i = st.sessions.findIndex((s, idx) => getSessionKey(s, idx) === selectedSesKey);
+        if (i < 0) return '';
+        const s = st.sessions[i];
+        return `Buổi ${i + 1}${s.date ? ` (${formatDayShort(s.date)})` : ''}`;
+      })();
+      let presentCnt = 0;
+      let absentCnt = 0;
+      if (selectedSesKey) {
+        st.rows.forEach((r) => {
+          const v = st.bucket.records?.[r.student.mhv]?.[selectedSesKey];
+          if (v === 'present') presentCnt++;
+          else if (v === 'absent' || v === true) absentCnt++;
+        });
+      }
+      return `
+        <div class="self-checkin-card">
+          <div class="flex justify-between items-center flex-wrap gap-2 mb-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <strong style="color:#166534;font-size:0.95rem;">${ICONS.check} Học viên tự điểm danh trực tuyến</strong>
+              <span class="badge badge-success" style="font-size:0.72rem;">Không cần đăng nhập Admin</span>
+            </div>
+            ${curSessionLabel ? `
+              <span class="text-muted" style="font-size:0.78rem;">
+                ${escapeHtml(curSessionLabel)}: <strong style="color:#15803d;">${presentCnt} có mặt</strong> · <strong style="color:#b91c1c;">${absentCnt} vắng</strong>
+              </span>
+            ` : ''}
+          </div>
+          <div class="self-checkin-grid">
+            <div>
+              <label class="text-muted" style="display:block;font-size:0.76rem;margin-bottom:4px;font-weight:600;">1. Chọn họ tên của bạn</label>
+              <select class="select" id="selfCheckinStudent" style="min-height:40px;">
+                <option value="">-- Chọn tên học viên (46 HV) --</option>
+                ${st.rows.map((r) => `
+                  <option value="${escapeHtml(r.student.mhv)}" ${savedMhv === r.student.mhv ? 'selected' : ''}>
+                    ${String(r.student.stt).padStart(2, '0')}. ${escapeHtml(r.student.hoTen)} (${escapeHtml(r.student.mhv)})
+                  </option>
+                `).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="text-muted" style="display:block;font-size:0.76rem;margin-bottom:4px;font-weight:600;">2. Chọn buổi học</label>
+              <select class="select" id="selfCheckinSession" style="min-height:40px;">
+                ${st.sessions.map((ses, idx) => {
+                  const sk = getSessionKey(ses, idx);
+                  const isToday = ses.date === todayIso;
+                  return `
+                    <option value="${escapeHtml(sk)}" ${sk === selectedSesKey ? 'selected' : ''}>
+                      Buổi ${idx + 1}${ses.date ? ` · ${formatDayShort(ses.date)}` : ''}${isToday ? ' (Hôm nay)' : ''}
+                    </option>
+                  `;
+                }).join('')}
+              </select>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+              <button type="button" class="btn btn-primary btn-sm" id="btnSelfPresent" style="background:#16a34a;border-color:#15803d;min-height:40px;">
+                ${ICONS.check} Điểm danh Có mặt
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnSelfAbsent" style="color:#b91c1c;border-color:#fca5a5;min-height:40px;">
+                Báo Vắng
+              </button>
+            </div>
+          </div>
+          ${savedMhv && curSessionLabel ? `
+            <div style="margin-top:8px;font-size:0.8rem;color:var(--navy-900);">
+              Trạng thái của bạn ở <strong>${escapeHtml(curSessionLabel)}</strong>:
+              ${curStatus === 'present'
+                ? `<span class="badge badge-success">✓ Đã điểm danh Có mặt</span>`
+                : (curStatus === 'absent' || curStatus === true)
+                  ? `<span class="badge badge-danger">V Đang báo Vắng</span>`
+                  : `<span class="badge badge-neutral">Chưa điểm danh</span>`
+              }
+            </div>
+          ` : ''}
+        </div>
+      `;
+    })()}
+
     <!-- Attendance Controls & Google Drive Sync Bar -->
     <div class="toolbar">
       <div class="toolbar-row justify-between">
@@ -5228,8 +5401,8 @@ function renderCourseAttendancePanel(course, st, isAdmin) {
       </div>
       <div class="text-muted" style="font-size:0.78rem;">
         ${isAdmin
-          ? `Tích ô để đánh dấu học viên <strong>Vắng (V)</strong>; nhập <strong>Điểm thảo luận</strong> trực tiếp. Hệ thống tự lưu trực tuyến và đồng bộ ra file <code>32N1- Điểm danh - Môn ${escapeHtml(course.name)}</code> trong thư mục Drive của môn.`
-          : `Ô màu đỏ <strong>V</strong> là buổi vắng. Quy định học phần: vắng không quá <strong>40%</strong> tổng số buổi.`
+          ? `Học viên tự điểm danh ở khung xanh phía trên, hoặc Ban Cán Sự bấm trực tiếp từng ô để đổi trạng thái <strong>Có mặt (✓) / Vắng (V)</strong> và nhập <strong>Điểm thảo luận</strong>.`
+          : `Ô xanh <strong>✓</strong> là đã điểm danh Có mặt · Ô đỏ <strong>V</strong> là buổi vắng. Quy định học phần: vắng không quá <strong>40%</strong> tổng số buổi.`
         }
         ${st.bucket.lastSyncedAt ? ` · Đồng bộ Drive gần nhất: <strong>${escapeHtml(st.bucket.lastSyncedAt)}</strong>` : ''}
       </div>
@@ -5276,20 +5449,24 @@ function renderCourseAttendancePanel(course, st, isAdmin) {
                     </td>
                     ${st.sessions.map((ses, idx) => {
                       const k = getSessionKey(ses, idx);
-                      const isAbs = stuRec[k] === 'absent' || stuRec[k] === true;
+                      const val = stuRec[k];
+                      const isAbs = val === 'absent' || val === true;
+                      const isPres = val === 'present';
+                      const cls = isAbs ? 'is-absent' : isPres ? 'is-present' : '';
+                      const sym = isAbs ? 'V' : isPres ? '✓' : '·';
                       if (isAdmin) {
                         return `
                           <td>
                             <button
                               type="button"
-                              class="att-cell-btn ${isAbs ? 'is-absent' : ''}"
+                              class="att-cell-btn ${cls}"
                               data-toggle-att="${escapeHtml(course.code)}|${escapeHtml(s.mhv)}|${escapeHtml(k)}"
-                              title="${isAbs ? 'Đang đánh dấu Vắng (bấm để bỏ)' : 'Đang Có mặt (bấm để đánh dấu Vắng)'}"
-                            >${isAbs ? 'V' : '·'}</button>
+                              title="${isAbs ? 'Đang Vắng (bấm để chuyển Có mặt)' : isPres ? 'Đang Có mặt (bấm để chuyển Vắng)' : 'Chưa tích (bấm để đánh dấu Vắng)'}"
+                            >${sym}</button>
                           </td>
                         `;
                       }
-                      return `<td><span class="att-cell-readonly ${isAbs ? 'is-absent' : ''}">${isAbs ? 'V' : '·'}</span></td>`;
+                      return `<td><span class="att-cell-readonly ${cls}">${sym}</span></td>`;
                     }).join('')}
                     <td><strong>${r.absentCount}/${st.totalSessions}</strong></td>
                     <td><strong style="color:${r.isOver40 ? '#b91c1c' : r.isNear40 ? '#b45309' : 'var(--navy-900)'};">${r.pctLabel}</strong></td>
@@ -6668,7 +6845,8 @@ function openDocumentForm(existing, courses, onSaved, defaultCourseCode = '') {
 const attPageState = {
   selectedCourseCode: '',
   courseStatusFilter: 'all',
-  courseSearch: ''
+  courseSearch: '',
+  selfSessionByCourse: {}
 };
 
 function selectAttendanceCourse(courseCode) {
@@ -6844,6 +7022,60 @@ function renderAttendancePage(container, navigate) {
     openCourseWorkspace(e.currentTarget.dataset.attOpenCourse, 'documents');
     if (typeof navigate === 'function') navigate('academics');
   });
+
+  // Bind Student Self Check-in handlers (public, no PIN required)
+  container.querySelector('#selfCheckinStudent')?.addEventListener('change', (e) => {
+    try { localStorage.setItem('portal_n1_my_mhv', e.target.value); } catch (_) {}
+    renderAttendancePage(container, navigate);
+  });
+
+  container.querySelector('#selfCheckinSession')?.addEventListener('change', (e) => {
+    if (!attPageState.selfSessionByCourse) attPageState.selfSessionByCourse = {};
+    attPageState.selfSessionByCourse[selectedCourse.code] = e.target.value;
+    renderAttendancePage(container, navigate);
+  });
+
+  const handleSelfCheckin = async (status, triggerBtn) => {
+    const stuSel = container.querySelector('#selfCheckinStudent');
+    const sesSel = container.querySelector('#selfCheckinSession');
+    const mhv = stuSel ? stuSel.value : '';
+    const sesKey = sesSel ? sesSel.value : '';
+    if (!mhv) {
+      showToast('Vui lòng chọn họ tên của bạn trước khi điểm danh!', 'error');
+      stuSel?.focus();
+      return;
+    }
+    if (!sesKey) {
+      showToast('Vui lòng chọn buổi học cần điểm danh!', 'error');
+      return;
+    }
+    try { localStorage.setItem('portal_n1_my_mhv', mhv); } catch (_) {}
+    if (!attPageState.selfSessionByCourse) attPageState.selfSessionByCourse = {};
+    attPageState.selfSessionByCourse[selectedCourse.code] = sesKey;
+
+    const origText = triggerBtn.innerHTML;
+    triggerBtn.disabled = true;
+    triggerBtn.textContent = 'Đang lưu...';
+    const res = await store.selfCheckin(selectedCourse.code, mhv, sesKey, status);
+    triggerBtn.disabled = false;
+    triggerBtn.innerHTML = origText;
+
+    const stuObj = students.find((x) => x.mhv === mhv);
+    if (res.ok) {
+      showToast(
+        status === 'present'
+          ? `Đã điểm danh Có mặt cho ${stuObj ? stuObj.hoTen : mhv}!`
+          : `Đã ghi nhận Báo Vắng cho ${stuObj ? stuObj.hoTen : mhv}.`,
+        'success'
+      );
+    } else {
+      showToast(`Chưa đồng bộ được lên máy chủ: ${res.error || 'Vui lòng thử lại.'}`, 'error');
+    }
+    renderAttendancePage(container, navigate);
+  };
+
+  container.querySelector('#btnSelfPresent')?.addEventListener('click', (e) => handleSelfCheckin('present', e.currentTarget));
+  container.querySelector('#btnSelfAbsent')?.addEventListener('click', (e) => handleSelfCheckin('absent', e.currentTarget));
 
   // Bind attendance matrix handlers
   const attSearch = container.querySelector('#attSearchInput');

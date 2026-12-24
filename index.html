@@ -4557,7 +4557,8 @@ class PortalStore {
         this._setSyncState('synced', 'Trực tuyến');
         return { ok: true, rev: json.rev };
       }
-      throw new Error(json?.error || 'Lỗi lưu điểm danh');
+      this._setSyncState('synced', 'Trực tuyến');
+      return { ok: false, error: json?.message || json?.error || 'Lỗi lưu điểm danh', code: json?.error || '' };
     } catch (err) {
       this._setSyncState('error', 'Lỗi đồng bộ');
       return { ok: false, error: err.message };
@@ -5279,7 +5280,7 @@ function renderCourseAttendancePanel(course, st, isAdmin) {
       </div>
     ` : ''}
 
-    <!-- Student Self Check-in Card (Public — No PIN needed) -->
+    <!-- Timed 20-Minute Attendance Check-in Card (Admin starts 20-min window -> Students self check-in) -->
     ${(() => {
       const todayIso = getTodayISO();
       let defaultSesIdx = st.sessions.findIndex((s) => s.date === todayIso);
@@ -5287,17 +5288,31 @@ function renderCourseAttendancePanel(course, st, isAdmin) {
         defaultSesIdx = st.sessions.findIndex((s) => s.date && s.date >= todayIso);
       }
       if (defaultSesIdx < 0) defaultSesIdx = Math.max(0, st.sessions.length - 1);
+
+      const active = st.bucket.activeCheckin || null;
+      const nowMs = Date.now();
+      const isOpen = Boolean(active && active.sessionKey && active.expiresAt && Number(active.expiresAt) > nowMs);
+      const justExpired = Boolean(active && active.expiresAt && Number(active.expiresAt) <= nowMs);
+      const remainSec = isOpen ? Math.max(0, Math.ceil((Number(active.expiresAt) - nowMs) / 1000)) : 0;
+      const mm = String(Math.floor(remainSec / 60)).padStart(2, '0');
+      const ss = String(remainSec % 60).padStart(2, '0');
+
       const savedMhv = (() => { try { return localStorage.getItem('portal_n1_my_mhv') || ''; } catch (_) { return ''; } })();
-      const selectedSesKey = (attPageState.selfSessionByCourse && attPageState.selfSessionByCourse[course.code])
-        || (st.sessions[defaultSesIdx] ? getSessionKey(st.sessions[defaultSesIdx], defaultSesIdx) : '');
-      const selectedStuRec = savedMhv ? (st.bucket.records?.[savedMhv] || {}) : {};
-      const curStatus = selectedSesKey ? selectedStuRec[selectedSesKey] : '';
-      const curSessionLabel = (() => {
-        const i = st.sessions.findIndex((s, idx) => getSessionKey(s, idx) === selectedSesKey);
-        if (i < 0) return '';
+      const selectedSesKey = isOpen
+        ? active.sessionKey
+        : ((attPageState.selfSessionByCourse && attPageState.selfSessionByCourse[course.code])
+            || (st.sessions[defaultSesIdx] ? getSessionKey(st.sessions[defaultSesIdx], defaultSesIdx) : ''));
+
+      const getSesLabel = (sk) => {
+        const i = st.sessions.findIndex((s, idx) => getSessionKey(s, idx) === sk);
+        if (i < 0) return sk || '';
         const s = st.sessions[i];
         return `Buổi ${i + 1}${s.date ? ` (${formatDayShort(s.date)})` : ''}`;
-      })();
+      };
+      const curSessionLabel = getSesLabel(selectedSesKey);
+      const selectedStuRec = savedMhv ? (st.bucket.records?.[savedMhv] || {}) : {};
+      const curStatus = selectedSesKey ? selectedStuRec[selectedSesKey] : '';
+
       let presentCnt = 0;
       let absentCnt = 0;
       if (selectedSesKey) {
@@ -5307,65 +5322,108 @@ function renderCourseAttendancePanel(course, st, isAdmin) {
           else if (v === 'absent' || v === true) absentCnt++;
         });
       }
+      const unmarkedCnt = Math.max(0, st.rows.length - presentCnt - absentCnt);
+
       return `
-        <div class="self-checkin-card">
+        <div class="self-checkin-card" style="${isOpen ? '' : 'background:#f8fafc;border-color:#cbd5e1;box-shadow:none;'}">
           <div class="flex justify-between items-center flex-wrap gap-2 mb-2">
             <div class="flex items-center gap-2 flex-wrap">
-              <strong style="color:#166534;font-size:0.95rem;">${ICONS.check} Học viên tự điểm danh trực tuyến</strong>
-              <span class="badge badge-success" style="font-size:0.72rem;">Không cần đăng nhập Admin</span>
+              ${isOpen
+                ? `<span class="live-dot"></span><strong style="color:#166534;font-size:0.96rem;">Đang mở điểm danh · ${escapeHtml(curSessionLabel)}</strong>
+                   <span class="badge badge-success" data-att-countdown="${Number(active.expiresAt)}" style="font-size:0.8rem;font-variant-numeric:tabular-nums;">Còn lại ${mm}:${ss}</span>`
+                : `<strong style="color:var(--navy-900);font-size:0.95rem;">${ICONS.clock} Điểm danh trực tuyến theo phiên (20 phút)</strong>
+                   <span class="badge badge-neutral" style="font-size:0.74rem;">${justExpired ? 'Đã hết giờ điểm danh' : 'Chưa mở cổng điểm danh'}</span>`
+              }
             </div>
             ${curSessionLabel ? `
-              <span class="text-muted" style="font-size:0.78rem;">
-                ${escapeHtml(curSessionLabel)}: <strong style="color:#15803d;">${presentCnt} có mặt</strong> · <strong style="color:#b91c1c;">${absentCnt} vắng</strong>
+              <span class="text-muted" style="font-size:0.8rem;">
+                ${escapeHtml(curSessionLabel)}: <strong style="color:#15803d;">${presentCnt}/${st.rows.length} có mặt</strong> · <strong style="color:#b91c1c;">${absentCnt} vắng</strong>
               </span>
             ` : ''}
           </div>
-          <div class="self-checkin-grid">
-            <div>
-              <label class="text-muted" style="display:block;font-size:0.76rem;margin-bottom:4px;font-weight:600;">1. Chọn họ tên của bạn</label>
-              <select class="select" id="selfCheckinStudent" style="min-height:40px;">
-                <option value="">-- Chọn tên học viên (46 HV) --</option>
-                ${st.rows.map((r) => `
-                  <option value="${escapeHtml(r.student.mhv)}" ${savedMhv === r.student.mhv ? 'selected' : ''}>
-                    ${String(r.student.stt).padStart(2, '0')}. ${escapeHtml(r.student.hoTen)} (${escapeHtml(r.student.mhv)})
-                  </option>
-                `).join('')}
-              </select>
-            </div>
-            <div>
-              <label class="text-muted" style="display:block;font-size:0.76rem;margin-bottom:4px;font-weight:600;">2. Chọn buổi học</label>
-              <select class="select" id="selfCheckinSession" style="min-height:40px;">
-                ${st.sessions.map((ses, idx) => {
-                  const sk = getSessionKey(ses, idx);
-                  const isToday = ses.date === todayIso;
-                  return `
-                    <option value="${escapeHtml(sk)}" ${sk === selectedSesKey ? 'selected' : ''}>
-                      Buổi ${idx + 1}${ses.date ? ` · ${formatDayShort(ses.date)}` : ''}${isToday ? ' (Hôm nay)' : ''}
-                    </option>
-                  `;
-                }).join('')}
-              </select>
-            </div>
-            <div class="flex gap-2 flex-wrap">
-              <button type="button" class="btn btn-primary btn-sm" id="btnSelfPresent" style="background:#16a34a;border-color:#15803d;min-height:40px;">
-                ${ICONS.check} Điểm danh Có mặt
-              </button>
-              <button type="button" class="btn btn-outline btn-sm" id="btnSelfAbsent" style="color:#b91c1c;border-color:#fca5a5;min-height:40px;">
-                Báo Vắng
-              </button>
-            </div>
-          </div>
-          ${savedMhv && curSessionLabel ? `
-            <div style="margin-top:8px;font-size:0.8rem;color:var(--navy-900);">
-              Trạng thái của bạn ở <strong>${escapeHtml(curSessionLabel)}</strong>:
-              ${curStatus === 'present'
-                ? `<span class="badge badge-success">✓ Đã điểm danh Có mặt</span>`
-                : (curStatus === 'absent' || curStatus === true)
-                  ? `<span class="badge badge-danger">V Đang báo Vắng</span>`
-                  : `<span class="badge badge-neutral">Chưa điểm danh</span>`
-              }
+
+          ${isAdmin ? `
+            <div class="flex items-end gap-2 flex-wrap mb-2" style="padding:10px 12px;background:rgba(255,255,255,0.85);border:1px solid var(--border-color);border-radius:10px;">
+              ${!isOpen ? `
+                <div style="flex:1;min-width:170px;">
+                  <label class="text-muted" style="display:block;font-size:0.74rem;margin-bottom:3px;font-weight:600;">Buổi mở điểm danh</label>
+                  <select class="select" id="adminCheckinSession" style="min-height:38px;">
+                    ${st.sessions.map((ses, idx) => {
+                      const sk = getSessionKey(ses, idx);
+                      const isToday = ses.date === todayIso;
+                      return `
+                        <option value="${escapeHtml(sk)}" ${sk === selectedSesKey ? 'selected' : ''}>
+                          Buổi ${idx + 1}${ses.date ? ` · ${formatDayShort(ses.date)}` : ''}${isToday ? ' (Hôm nay)' : ''}
+                        </option>
+                      `;
+                    }).join('')}
+                  </select>
+                </div>
+                <div style="width:128px;">
+                  <label class="text-muted" style="display:block;font-size:0.74rem;margin-bottom:3px;font-weight:600;">Thời gian mở</label>
+                  <select class="select" id="adminCheckinDuration" style="min-height:38px;">
+                    <option value="10">10 phút</option>
+                    <option value="15">15 phút</option>
+                    <option value="20" selected>20 phút</option>
+                    <option value="30">30 phút</option>
+                  </select>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="btnStartCheckin" style="background:#16a34a;border-color:#15803d;min-height:38px;">
+                  ▶ Bắt đầu điểm danh
+                </button>
+                ${unmarkedCnt > 0 && presentCnt > 0 ? `
+                  <button type="button" class="btn btn-outline btn-sm" id="btnMarkUncheckedAbsent" style="color:#b91c1c;border-color:#fca5a5;min-height:38px;">
+                    Chốt Vắng ${unmarkedCnt} HV chưa tích
+                  </button>
+                ` : ''}
+              ` : `
+                <div class="text-secondary" style="flex:1;min-width:200px;font-size:0.82rem;">
+                  Cổng điểm danh <strong>${escapeHtml(curSessionLabel)}</strong> đang mở cho cả lớp vào tích <strong>Có mặt</strong>. Hết giờ hệ thống tự khóa.
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="btnExtendCheckin" style="min-height:36px;">+5 phút</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnStopCheckin" style="color:#b91c1c;border-color:#fca5a5;min-height:36px;">⏹ Đóng điểm danh ngay</button>
+              `}
             </div>
           ` : ''}
+
+          ${isOpen ? `
+            <div class="self-checkin-grid" style="grid-template-columns:minmax(220px,1.5fr) auto;">
+              <div>
+                <label class="text-muted" style="display:block;font-size:0.76rem;margin-bottom:4px;font-weight:600;">Chọn họ tên của bạn để tích Có mặt (${escapeHtml(curSessionLabel)})</label>
+                <select class="select" id="selfCheckinStudent" style="min-height:42px;">
+                  <option value="">-- Chọn tên học viên (46 HV) --</option>
+                  ${st.rows.map((r) => `
+                    <option value="${escapeHtml(r.student.mhv)}" ${savedMhv === r.student.mhv ? 'selected' : ''}>
+                      ${String(r.student.stt).padStart(2, '0')}. ${escapeHtml(r.student.hoTen)} (${escapeHtml(r.student.mhv)})
+                    </option>
+                  `).join('')}
+                </select>
+              </div>
+              <div class="flex gap-2 flex-wrap">
+                <button type="button" class="btn btn-primary btn-sm" id="btnSelfPresent" style="background:#16a34a;border-color:#15803d;min-height:42px;padding:0 18px;font-weight:700;">
+                  ${ICONS.check} Tích Có mặt
+                </button>
+              </div>
+            </div>
+            ${savedMhv ? `
+              <div style="margin-top:8px;font-size:0.82rem;color:var(--navy-900);">
+                Trạng thái của bạn ở <strong>${escapeHtml(curSessionLabel)}</strong>:
+                ${curStatus === 'present'
+                  ? `<span class="badge badge-success">✓ Đã điểm danh Có mặt</span>`
+                  : (curStatus === 'absent' || curStatus === true)
+                    ? `<span class="badge badge-danger">V Đang ghi nhận Vắng</span>`
+                    : `<span class="badge badge-neutral">Chưa điểm danh — vui lòng bấm "Tích Có mặt"</span>`
+                }
+              </div>
+            ` : ''}
+          ` : (!isAdmin ? `
+            <div class="text-secondary" style="font-size:0.84rem;">
+              ${justExpired
+                ? `Phiên điểm danh <strong>${escapeHtml(getSesLabel(active.sessionKey))}</strong> đã hết thời gian (${active.durationMinutes || 20} phút) và tự động khóa. Nếu bạn vào muộn, vui lòng nhắn Ban Cán Sự hỗ trợ.`
+                : `Khi đến giờ học, Lớp trưởng / Ban Cán Sự bấm <strong>Bắt đầu điểm danh</strong> thì khung tích <strong>Có mặt</strong> sẽ tự mở trong <strong>20 phút</strong> tại đây.`
+              }
+            </div>
+          ` : '')}
         </div>
       `;
     })()}
@@ -7023,59 +7081,144 @@ function renderAttendancePage(container, navigate) {
     if (typeof navigate === 'function') navigate('academics');
   });
 
-  // Bind Student Self Check-in handlers (public, no PIN required)
-  container.querySelector('#selfCheckinStudent')?.addEventListener('change', (e) => {
-    try { localStorage.setItem('portal_n1_my_mhv', e.target.value); } catch (_) {}
-    renderAttendancePage(container, navigate);
-  });
+  // Bind Timed 20-Minute Check-in handlers (Admin Start/Extend/Stop + Student Check-in + Live Countdown)
+  if (window._attCountdownTimer) {
+    clearInterval(window._attCountdownTimer);
+    window._attCountdownTimer = null;
+  }
+  const activeWin = ensureCourseAttendanceBucket(selectedCourse.code).activeCheckin;
+  if (activeWin && activeWin.expiresAt && Number(activeWin.expiresAt) > Date.now()) {
+    window._attCountdownTimer = setInterval(() => {
+      const badge = container.querySelector('[data-att-countdown]');
+      if (!badge) {
+        clearInterval(window._attCountdownTimer);
+        window._attCountdownTimer = null;
+        return;
+      }
+      const left = Math.max(0, Math.ceil((Number(badge.dataset.attCountdown) - Date.now()) / 1000));
+      if (left <= 0) {
+        clearInterval(window._attCountdownTimer);
+        window._attCountdownTimer = null;
+        renderAttendancePage(container, navigate);
+        return;
+      }
+      const m = String(Math.floor(left / 60)).padStart(2, '0');
+      const s = String(left % 60).padStart(2, '0');
+      badge.textContent = `Còn lại ${m}:${s}`;
+    }, 1000);
+  }
 
-  container.querySelector('#selfCheckinSession')?.addEventListener('change', (e) => {
+  container.querySelector('#adminCheckinSession')?.addEventListener('change', (e) => {
     if (!attPageState.selfSessionByCourse) attPageState.selfSessionByCourse = {};
     attPageState.selfSessionByCourse[selectedCourse.code] = e.target.value;
     renderAttendancePage(container, navigate);
   });
 
-  const handleSelfCheckin = async (status, triggerBtn) => {
-    const stuSel = container.querySelector('#selfCheckinStudent');
-    const sesSel = container.querySelector('#selfCheckinSession');
-    const mhv = stuSel ? stuSel.value : '';
+  container.querySelector('#btnStartCheckin')?.addEventListener('click', () => {
+    const sesSel = container.querySelector('#adminCheckinSession');
+    const durSel = container.querySelector('#adminCheckinDuration');
     const sesKey = sesSel ? sesSel.value : '';
+    const durMin = Math.max(5, Number(durSel ? durSel.value : 20) || 20);
+    if (!sesKey) {
+      showToast('Vui lòng chọn buổi học để bắt đầu điểm danh!', 'error');
+      return;
+    }
+    const bucket = ensureCourseAttendanceBucket(selectedCourse.code);
+    const nowMs = Date.now();
+    bucket.activeCheckin = {
+      sessionKey: sesKey,
+      openedAt: nowMs,
+      expiresAt: nowMs + durMin * 60 * 1000,
+      durationMinutes: durMin
+    };
+    if (!attPageState.selfSessionByCourse) attPageState.selfSessionByCourse = {};
+    attPageState.selfSessionByCourse[selectedCourse.code] = sesKey;
+    store.saveData();
+    showToast(`Đã mở cổng điểm danh trong ${durMin} phút! Cả lớp có thể vào tích Có mặt ngay.`, 'success');
+    renderAttendancePage(container, navigate);
+  });
+
+  container.querySelector('#btnExtendCheckin')?.addEventListener('click', () => {
+    const bucket = ensureCourseAttendanceBucket(selectedCourse.code);
+    if (!bucket.activeCheckin) return;
+    bucket.activeCheckin.expiresAt = Math.max(Date.now(), Number(bucket.activeCheckin.expiresAt)) + 5 * 60 * 1000;
+    bucket.activeCheckin.durationMinutes = (Number(bucket.activeCheckin.durationMinutes) || 20) + 5;
+    store.saveData();
+    showToast('Đã gia hạn thêm 5 phút điểm danh!', 'success');
+    renderAttendancePage(container, navigate);
+  });
+
+  container.querySelector('#btnStopCheckin')?.addEventListener('click', () => {
+    const bucket = ensureCourseAttendanceBucket(selectedCourse.code);
+    if (bucket.activeCheckin) {
+      bucket.activeCheckin.expiresAt = Date.now() - 1000;
+      store.saveData();
+      showToast('Đã đóng cổng điểm danh!', 'success');
+      renderAttendancePage(container, navigate);
+    }
+  });
+
+  container.querySelector('#btnMarkUncheckedAbsent')?.addEventListener('click', () => {
+    const sesSel = container.querySelector('#adminCheckinSession');
+    const sesKey = sesSel ? sesSel.value : '';
+    if (!sesKey) return;
+    const bucket = ensureCourseAttendanceBucket(selectedCourse.code);
+    if (!bucket.records) bucket.records = {};
+    let marked = 0;
+    students.forEach((stu) => {
+      if (!bucket.records[stu.mhv]) bucket.records[stu.mhv] = {};
+      const v = bucket.records[stu.mhv][sesKey];
+      if (v !== 'present' && v !== 'absent' && v !== true) {
+        bucket.records[stu.mhv][sesKey] = 'absent';
+        marked++;
+      }
+    });
+    if (marked > 0) {
+      acadState.dirtySheetCodes.add(selectedCourse.code);
+      store.saveData();
+      showToast(`Đã đánh dấu Vắng (V) cho ${marked} học viên chưa điểm danh!`, 'success');
+      renderAttendancePage(container, navigate);
+    }
+  });
+
+  container.querySelector('#selfCheckinStudent')?.addEventListener('change', (e) => {
+    try { localStorage.setItem('portal_n1_my_mhv', e.target.value); } catch (_) {}
+    renderAttendancePage(container, navigate);
+  });
+
+  container.querySelector('#btnSelfPresent')?.addEventListener('click', async (e) => {
+    const triggerBtn = e.currentTarget;
+    const stuSel = container.querySelector('#selfCheckinStudent');
+    const mhv = stuSel ? stuSel.value : '';
+    const bucket = ensureCourseAttendanceBucket(selectedCourse.code);
+    const active = bucket.activeCheckin;
+    if (!active || !active.sessionKey || Number(active.expiresAt) <= Date.now()) {
+      showToast('Cổng điểm danh đã hết giờ! Vui lòng liên hệ Ban Cán Sự.', 'error');
+      renderAttendancePage(container, navigate);
+      return;
+    }
     if (!mhv) {
-      showToast('Vui lòng chọn họ tên của bạn trước khi điểm danh!', 'error');
+      showToast('Vui lòng chọn họ tên của bạn trước khi tích Có mặt!', 'error');
       stuSel?.focus();
       return;
     }
-    if (!sesKey) {
-      showToast('Vui lòng chọn buổi học cần điểm danh!', 'error');
-      return;
-    }
     try { localStorage.setItem('portal_n1_my_mhv', mhv); } catch (_) {}
-    if (!attPageState.selfSessionByCourse) attPageState.selfSessionByCourse = {};
-    attPageState.selfSessionByCourse[selectedCourse.code] = sesKey;
 
     const origText = triggerBtn.innerHTML;
     triggerBtn.disabled = true;
     triggerBtn.textContent = 'Đang lưu...';
-    const res = await store.selfCheckin(selectedCourse.code, mhv, sesKey, status);
+    const res = await store.selfCheckin(selectedCourse.code, mhv, active.sessionKey, 'present');
     triggerBtn.disabled = false;
     triggerBtn.innerHTML = origText;
 
     const stuObj = students.find((x) => x.mhv === mhv);
     if (res.ok) {
-      showToast(
-        status === 'present'
-          ? `Đã điểm danh Có mặt cho ${stuObj ? stuObj.hoTen : mhv}!`
-          : `Đã ghi nhận Báo Vắng cho ${stuObj ? stuObj.hoTen : mhv}.`,
-        'success'
-      );
+      showToast(`Đã điểm danh Có mặt cho ${stuObj ? stuObj.hoTen : mhv}!`, 'success');
     } else {
-      showToast(`Chưa đồng bộ được lên máy chủ: ${res.error || 'Vui lòng thử lại.'}`, 'error');
+      showToast(res.error || 'Chưa lưu được điểm danh, vui lòng thử lại.', 'error');
     }
     renderAttendancePage(container, navigate);
-  };
-
-  container.querySelector('#btnSelfPresent')?.addEventListener('click', (e) => handleSelfCheckin('present', e.currentTarget));
-  container.querySelector('#btnSelfAbsent')?.addEventListener('click', (e) => handleSelfCheckin('absent', e.currentTarget));
+  });
 
   // Bind attendance matrix handlers
   const attSearch = container.querySelector('#attSearchInput');
@@ -7507,6 +7650,33 @@ function renderDashboard(container, navigate) {
         </button>
       </div>
     </section>
+
+    <!-- Live Active Attendance Check-in Alert Banner (Shows when Admin opens 20-min window) -->
+    ${(() => {
+      const nowMs = Date.now();
+      const openList = (data.courses || []).map((c) => {
+        const b = data.courseAttendance && data.courseAttendance[c.code];
+        const a = b && b.activeCheckin;
+        if (!a || !a.expiresAt || Number(a.expiresAt) <= nowMs) return null;
+        const leftSec = Math.max(0, Math.ceil((Number(a.expiresAt) - nowMs) / 1000));
+        const mm = String(Math.floor(leftSec / 60)).padStart(2, '0');
+        const ss = String(leftSec % 60).padStart(2, '0');
+        return { course: c, active: a, mm, ss };
+      }).filter(Boolean);
+      if (!openList.length) return '';
+      return openList.map((item) => `
+        <section class="self-checkin-card mb-3" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="live-dot"></span>
+            <strong style="color:#166534;font-size:0.95rem;">ĐANG MỞ ĐIỂM DANH: ${escapeHtml(item.course.name)}</strong>
+            <span class="badge badge-success" style="font-size:0.78rem;">Còn lại ${item.mm}:${item.ss}</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" style="background:#16a34a;border-color:#15803d;" data-nav="attendance" data-att-course="${escapeHtml(item.course.code)}">
+            ${ICONS.check} Vào tích Có mặt ngay &rarr;
+          </button>
+        </section>
+      `).join('');
+    })()}
 
     <!-- Smart Class-Day Reminder (Today / Tomorrow / Next Session) -->
     ${renderClassReminderCard(data.courses || [])}

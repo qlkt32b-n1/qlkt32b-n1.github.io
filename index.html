@@ -5331,7 +5331,7 @@ function renderCourseAttendancePanel(course, st, isAdmin) {
               ${isOpen
                 ? `<span class="live-dot"></span><strong style="color:#166534;font-size:0.96rem;">Đang mở điểm danh · ${escapeHtml(curSessionLabel)}</strong>
                    <span class="badge badge-success" data-att-countdown="${Number(active.expiresAt)}" style="font-size:0.8rem;font-variant-numeric:tabular-nums;">Còn lại ${mm}:${ss}</span>`
-                : `<strong style="color:var(--navy-900);font-size:0.95rem;">${ICONS.clock} Điểm danh trực tuyến theo phiên (20 phút)</strong>
+                : `<strong style="color:var(--navy-900);font-size:0.95rem;">${ICONS.check} Điểm danh trực tuyến theo phiên (20 phút)</strong>
                    <span class="badge badge-neutral" style="font-size:0.74rem;">${justExpired ? 'Đã hết giờ điểm danh' : 'Chưa mở cổng điểm danh'}</span>`
               }
             </div>

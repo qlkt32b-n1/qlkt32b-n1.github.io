@@ -4537,8 +4537,9 @@ class PortalStore {
     } catch (_) {}
 
     if (!this.syncUrl) return { ok: true, localOnly: true };
+    this._inFlightSaves++;
     try {
-      this._setSyncState('saving', 'Đang lưu điểm danh...');
+      this._setSyncStatus('syncing');
       const res = await fetch(this.syncUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -4554,14 +4555,16 @@ class PortalStore {
       const json = await res.json();
       if (json && json.ok) {
         if (json.rev) this.cloudRev = String(json.rev);
-        this._setSyncState('synced', 'Trực tuyến');
+        this._setSyncStatus('synced');
         return { ok: true, rev: json.rev };
       }
-      this._setSyncState('synced', 'Trực tuyến');
+      this._setSyncStatus('synced');
       return { ok: false, error: json?.message || json?.error || 'Lỗi lưu điểm danh', code: json?.error || '' };
     } catch (err) {
-      this._setSyncState('error', 'Lỗi đồng bộ');
+      this._setSyncStatus('error');
       return { ok: false, error: err.message };
+    } finally {
+      this._inFlightSaves--;
     }
   }
 
@@ -7114,7 +7117,8 @@ function renderAttendancePage(container, navigate) {
     renderAttendancePage(container, navigate);
   });
 
-  container.querySelector('#btnStartCheckin')?.addEventListener('click', () => {
+  container.querySelector('#btnStartCheckin')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
     const sesSel = container.querySelector('#adminCheckinSession');
     const durSel = container.querySelector('#adminCheckinDuration');
     const sesKey = sesSel ? sesSel.value : '';
@@ -7133,27 +7137,38 @@ function renderAttendancePage(container, navigate) {
     };
     if (!attPageState.selfSessionByCourse) attPageState.selfSessionByCourse = {};
     attPageState.selfSessionByCourse[selectedCourse.code] = sesKey;
-    store.saveData();
-    showToast(`Đã mở cổng điểm danh trong ${durMin} phút! Cả lớp có thể vào tích Có mặt ngay.`, 'success');
+    btn.disabled = true;
+    btn.textContent = 'Đang mở cổng...';
+    try { localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(store.data)); } catch (_) {}
+    const ok = store.syncUrl ? await store._pushPortalDataToCloud() : true;
+    if (ok) {
+      showToast(`Đã mở cổng điểm danh trong ${durMin} phút! Cả lớp có thể vào tích Có mặt ngay.`, 'success');
+    } else {
+      showToast('Chưa đồng bộ được trạng thái mở cổng lên máy chủ — vui lòng bấm thử lại!', 'error');
+    }
     renderAttendancePage(container, navigate);
   });
 
-  container.querySelector('#btnExtendCheckin')?.addEventListener('click', () => {
+  container.querySelector('#btnExtendCheckin')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
     const bucket = ensureCourseAttendanceBucket(selectedCourse.code);
     if (!bucket.activeCheckin) return;
     bucket.activeCheckin.expiresAt = Math.max(Date.now(), Number(bucket.activeCheckin.expiresAt)) + 5 * 60 * 1000;
     bucket.activeCheckin.durationMinutes = (Number(bucket.activeCheckin.durationMinutes) || 20) + 5;
-    store.saveData();
-    showToast('Đã gia hạn thêm 5 phút điểm danh!', 'success');
+    btn.disabled = true;
+    const ok = store.syncUrl ? await store._pushPortalDataToCloud() : true;
+    showToast(ok ? 'Đã gia hạn thêm 5 phút điểm danh!' : 'Lỗi đồng bộ gia hạn, vui lòng thử lại.', ok ? 'success' : 'error');
     renderAttendancePage(container, navigate);
   });
 
-  container.querySelector('#btnStopCheckin')?.addEventListener('click', () => {
+  container.querySelector('#btnStopCheckin')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
     const bucket = ensureCourseAttendanceBucket(selectedCourse.code);
     if (bucket.activeCheckin) {
       bucket.activeCheckin.expiresAt = Date.now() - 1000;
-      store.saveData();
-      showToast('Đã đóng cổng điểm danh!', 'success');
+      btn.disabled = true;
+      const ok = store.syncUrl ? await store._pushPortalDataToCloud() : true;
+      showToast(ok ? 'Đã đóng cổng điểm danh!' : 'Lỗi đồng bộ đóng cổng, vui lòng thử lại.', ok ? 'success' : 'error');
       renderAttendancePage(container, navigate);
     }
   });

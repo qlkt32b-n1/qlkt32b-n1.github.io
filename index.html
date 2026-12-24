@@ -5374,6 +5374,9 @@ function renderCourseAttendancePanel(course, st, isAdmin) {
                 <button type="button" class="btn btn-primary btn-sm" id="btnStartCheckin" style="background:#16a34a;border-color:#15803d;min-height:38px;">
                   ▶ Bắt đầu điểm danh
                 </button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnMarkAllPresent" data-ses-key="${escapeHtml(selectedSesKey)}" style="color:#15803d;border-color:#86efac;background:#f0fdf4;min-height:38px;">
+                  ${ICONS.check} Tất cả đều có mặt
+                </button>
                 ${unmarkedCnt > 0 && presentCnt > 0 ? `
                   <button type="button" class="btn btn-outline btn-sm" id="btnMarkUncheckedAbsent" style="color:#b91c1c;border-color:#fca5a5;min-height:38px;">
                     Chốt Vắng ${unmarkedCnt} HV chưa tích
@@ -5383,6 +5386,9 @@ function renderCourseAttendancePanel(course, st, isAdmin) {
                 <div class="text-secondary" style="flex:1;min-width:200px;font-size:0.82rem;">
                   Cổng điểm danh <strong>${escapeHtml(curSessionLabel)}</strong> đang mở cho cả lớp vào tích <strong>Có mặt</strong>. Hết giờ hệ thống tự khóa.
                 </div>
+                <button type="button" class="btn btn-outline btn-sm" id="btnMarkAllPresent" data-ses-key="${escapeHtml(selectedSesKey)}" style="color:#15803d;border-color:#86efac;background:#f0fdf4;min-height:36px;">
+                  ${ICONS.check} Tất cả đều có mặt
+                </button>
                 <button type="button" class="btn btn-outline btn-sm" id="btnExtendCheckin" style="min-height:36px;">+5 phút</button>
                 <button type="button" class="btn btn-outline btn-sm" id="btnStopCheckin" style="color:#b91c1c;border-color:#fca5a5;min-height:36px;">⏹ Đóng điểm danh ngay</button>
               `}
@@ -7171,6 +7177,34 @@ function renderAttendancePage(container, navigate) {
       showToast(ok ? 'Đã đóng cổng điểm danh!' : 'Lỗi đồng bộ đóng cổng, vui lòng thử lại.', ok ? 'success' : 'error');
       renderAttendancePage(container, navigate);
     }
+  });
+
+  container.querySelector('#btnMarkAllPresent')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const sesSel = container.querySelector('#adminCheckinSession');
+    const sesKey = (sesSel ? sesSel.value : '') || btn.dataset.sesKey || '';
+    if (!sesKey) {
+      showToast('Vui lòng chọn buổi học trước khi đánh dấu!', 'error');
+      return;
+    }
+    const bucket = ensureCourseAttendanceBucket(selectedCourse.code);
+    if (!bucket.records) bucket.records = {};
+    students.forEach((stu) => {
+      if (!bucket.records[stu.mhv]) bucket.records[stu.mhv] = {};
+      bucket.records[stu.mhv][sesKey] = 'present';
+    });
+    acadState.dirtySheetCodes.add(selectedCourse.code);
+    btn.disabled = true;
+    btn.textContent = 'Đang lưu...';
+    try { localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(store.data)); } catch (_) {}
+    const ok = store.syncUrl ? await store._pushPortalDataToCloud() : true;
+    showToast(
+      ok
+        ? `Đã đánh dấu Có mặt (✓) cho toàn bộ ${students.length}/${students.length} học viên!`
+        : 'Chưa đồng bộ được lên máy chủ, vui lòng thử lại.',
+      ok ? 'success' : 'error'
+    );
+    renderAttendancePage(container, navigate);
   });
 
   container.querySelector('#btnMarkUncheckedAbsent')?.addEventListener('click', () => {
